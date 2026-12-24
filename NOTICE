@@ -1,0 +1,14 @@
+豆包状态监控（Doubao Status Monitor）
+Copyright (C) 2026 MufuDe
+
+本程序以 GNU Affero General Public License v3.0（AGPL-3.0）发布，全文见 LICENSE。
+
+依据 AGPL-3.0 第 7 条，附加以下条款：
+
+1. 名称与标识保留：修改版分发时，不得继续使用「豆包状态监控 / Doubao Status Monitor」
+   作为主要名称，也不得使用本项目的应用图标作为自身标识，以免与原版混淆。
+2. 来源标注：任何分发或部署（含以服务形式提供）都必须保留本文件、LICENSE 与
+   README 中的作者署名与项目地址。
+3. 无背书：不得暗示原作者为你的修改版提供担保或背书。
+
+本程序与字节跳动 / 豆包官方无任何关联，未获得其授权或认可。
