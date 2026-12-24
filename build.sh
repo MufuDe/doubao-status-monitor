@@ -19,6 +19,7 @@ for s in 16 32 128 256 512; do
   d=$((s*2)); sips -z $d $d assets/AppIcon-1024.png --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+cp assets/tip-alipay.jpg assets/tip-wechat.jpg "$APP/Contents/Resources/"
 rm -rf "$(dirname "$ICONSET")"
 
 echo "→ 编译 Swift 源码…"
@@ -36,7 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleExecutable</key><string>DoubaoStatusMonitor</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.3.0</string>
+  <key>CFBundleShortVersionString</key><string>2.4.0</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>12.0</string>
   <key>LSUIElement</key><true/>

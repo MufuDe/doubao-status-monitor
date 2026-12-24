@@ -165,6 +165,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refresh(initial: true)
         render()
 
+        if ProcessInfo.processInfo.environment["DSM_TEST_TIP"] != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in self?.showTip() }
+        }
         if ProcessInfo.processInfo.environment["DSM_TEST_NOTIFY"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
                 self?.notify(title: "豆包任务已完成", body: "本轮用时 00:42（图标自检）")
@@ -924,13 +927,99 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let about = NSMenuItem(title: "工作原理与已知限制…", action: #selector(showAbout), keyEquivalent: "")
-        about.target = self
-        menu.addItem(about)
+        let help = NSMenuItem(title: "工作原理与已知限制…", action: #selector(showHelp), keyEquivalent: "")
+        help.target = self
+        menu.addItem(help)
+
+        // 关于：仓库 / 打赏 / 许可
+        let aboutItem = NSMenuItem(title: "关于", action: nil, keyEquivalent: "")
+        let aboutMenu = NSMenu()
+        aboutMenu.addItem(disabled("豆包状态监控 " + appVersion()))
+        let repo = NSMenuItem(title: "GitHub 仓库", action: #selector(openRepo), keyEquivalent: "")
+        repo.target = self
+        aboutMenu.addItem(repo)
+        let tip = NSMenuItem(title: "给作者打赏…", action: #selector(showTip), keyEquivalent: "")
+        tip.target = self
+        aboutMenu.addItem(tip)
+        let lic = NSMenuItem(title: "许可证：AGPL-3.0", action: #selector(openLicense), keyEquivalent: "")
+        lic.target = self
+        aboutMenu.addItem(lic)
+        aboutMenu.addItem(.separator())
+        aboutMenu.addItem(disabled("与字节跳动 / 豆包官方无关"))
+        aboutItem.submenu = aboutMenu
+        menu.addItem(aboutItem)
 
         let quit = NSMenuItem(title: "退出", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
+    }
+
+    private func appVersion() -> String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "dev"
+    }
+
+    @objc private func openRepo() {
+        NSWorkspace.shared.open(URL(string: "https://github.com/MufuDe/doubao-status-monitor")!)
+    }
+
+    @objc private func openLicense() {
+        NSWorkspace.shared.open(URL(string: "https://github.com/MufuDe/doubao-status-monitor/blob/main/LICENSE")!)
+    }
+
+    /// 打赏窗口：两张收款码并排，图上不含昵称/实名
+    @objc private func showTip() {
+        NSApp.activate(ignoringOtherApps: true)
+
+        let side: CGFloat = 148
+        let gap: CGFloat = 24
+        let boxW = side * 2 + gap
+        let box = NSView(frame: NSRect(x: 0, y: 0, width: boxW, height: side + 26))
+
+        let pairs: [(String, String, String)] = [
+            ("tip-alipay", "jpg", "支付宝"),
+            ("tip-wechat", "jpg", "微信")
+        ]
+        for (i, item) in pairs.enumerated() {
+            let x = CGFloat(i) * (side + gap)
+            if let img = loadResource(item.0, item.1) {
+                let iv = NSImageView(frame: NSRect(x: x, y: 24, width: side, height: side))
+                iv.image = img
+                iv.imageScaling = .scaleProportionallyUpOrDown
+                iv.wantsLayer = true
+                iv.layer?.borderWidth = 1
+                iv.layer?.borderColor = NSColor.separatorColor.cgColor
+                iv.layer?.cornerRadius = 8
+                iv.layer?.masksToBounds = true
+                box.addSubview(iv)
+            }
+            let label = NSTextField(labelWithString: item.2)
+            label.alignment = .center
+            label.font = .systemFont(ofSize: 12)
+            label.frame = NSRect(x: x, y: 0, width: side, height: 18)
+            box.addSubview(label)
+        }
+
+        let alert = NSAlert()
+        alert.messageText = "给作者打赏"
+        alert.informativeText = """
+        如果这个小工具帮你省了点时间，可以扫码请作者喝杯咖啡，金额随意。
+
+        扫码后在手机上确认即可；不打赏也照常使用，功能没有任何差别。
+        """
+        alert.accessoryView = box
+        alert.addButton(withTitle: "关闭")
+        alert.addButton(withTitle: "打开 GitHub")
+        if alert.runModal() == .alertSecondButtonReturn { openRepo() }
+    }
+
+    private func loadResource(_ name: String, _ ext: String) -> NSImage? {
+        if let url = Bundle.main.url(forResource: name, withExtension: ext) {
+            return NSImage(contentsOf: url)
+        }
+        // 直接跑源码目录里的可执行文件时（开发调试）
+        let dev = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("assets/\(name).\(ext)")
+        return NSImage(contentsOf: dev)
     }
 
     private func disabled(_ title: String) -> NSMenuItem {
@@ -1153,7 +1242,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         try? p.run()
     }
 
-    @objc private func showAbout() {
+    @objc private func showHelp() {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "豆包本地任务监控"
