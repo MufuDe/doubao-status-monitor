@@ -31,6 +31,10 @@ macOS 菜单栏小工具：不用点开豆包客户端，就能看到**本地模
 
 ## 安装
 
+**直接下载**：[Releases](https://github.com/MufuDe/doubao-status-monitor/releases/latest) 里的 `DoubaoStatusMonitor-x.y.z.dmg`，拖进「应用程序」（未签名，首次打开需右键 → 打开）。
+
+或从源码构建：
+
 ```bash
 git clone https://github.com/MufuDe/doubao-status-monitor.git
 cd doubao-status-monitor
